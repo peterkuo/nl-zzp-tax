@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="NL ZZP Tax & KOR Check — offline Dutch freelancer tax calculator for Zelfstandigenaftrek, Startersaftrek, MKB-winstvrijstelling (12.7%), Zvw, and €20k KOR VAT exemption.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NL ZZP Tax & KOR Check">
+  <meta property="og:description" content="Calculate Dutch ZZP net keep-home income (2025–2026 Belastingdienst rates), Zvw contribution, and €20,000 KOR VAT eligibility offline.">
+  <title>NL ZZP Tax &amp; KOR Check</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">NL ZZP Tax &amp; KOR Check</strong>
+          <span class="region-badge" data-text="regionBadge">NL Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated net keep-home (annual)</span>
+        <span id="effRatePill" class="status-pill" data-status="safe">Eff. burden 0.0%</span>
+      </div>
+
+      <div class="hero-metric">
+        <output id="netAnnualValue" dir="ltr">€0</output>
+        <span id="netMonthlyValue" class="sub-metric" dir="ltr">€0 / mo</span>
+      </div>
+
+      <div class="alloc-wrap">
+        <div class="alloc-bar" aria-hidden="true">
+          <span id="barNet" class="bar-seg bar-net"></span>
+          <span id="barIb" class="bar-seg bar-ib"></span>
+          <span id="barZvw" class="bar-seg bar-zvw"></span>
+        </div>
+        <div class="alloc-legend">
+          <span class="leg-item"><i class="dot dot-net"></i><span data-text="legendNet">Net</span></span>
+          <span class="leg-item"><i class="dot dot-ib"></i><span data-text="legendIb">Income tax</span></span>
+          <span class="leg-item"><i class="dot dot-zvw"></i><span data-text="legendZvw">Zvw</span></span>
+        </div>
+      </div>
+
+      <div class="kor-box">
+        <div class="kor-head">
+          <span class="kor-title" data-text="korTitle">KOR €20,000 VAT Exemption</span>
+          <span id="korStatusPill" class="status-pill" data-status="eligible">KOR Eligible</span>
+        </div>
+        <div class="kor-meter-row">
+          <div class="kor-track" aria-hidden="true">
+            <div id="korFill" class="kor-fill"></div>
+          </div>
+          <strong id="korDelta" class="kor-delta num" dir="ltr">€0</strong>
+        </div>
+        <p id="korHint" class="kor-hint"></p>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="yearLabel">Tax year (Zelfstandigenaftrek phase-down)</span>
+        <div class="year-row" role="group">
+          <button type="button" class="seg-btn" data-year="2026">
+            <strong>2026</strong>
+            <small data-text="year2026Sub">Zelfst. €1,200 · Zvw 4.85%</small>
+          </button>
+          <button type="button" class="seg-btn" data-year="2025">
+            <strong>2025</strong>
+            <small data-text="year2025Sub">Zelfst. €2,470 · Zvw 5.26%</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="revenue" class="label" data-text="revenueLabel">Annual turnover (ex. BTW)</label>
+          <div class="stepper">
+            <button id="revDown" type="button" aria-label="−1000">−1k</button>
+            <input id="revenue" type="number" inputmode="numeric" min="0" max="300000" step="500" value="48000">
+            <button id="revUp" type="button" aria-label="+1000">+1k</button>
+          </div>
+          <input id="revenueRange" type="range" min="0" max="150000" step="500" value="48000" aria-label="Annual turnover slider">
+        </div>
+
+        <div class="field">
+          <label for="costs" class="label" data-text="costsLabel">Business costs (ex. BTW)</label>
+          <div class="stepper">
+            <button id="costDown" type="button" aria-label="−500">−500</button>
+            <input id="costs" type="number" inputmode="numeric" min="0" max="300000" step="100" value="6000">
+            <button id="costUp" type="button" aria-label="+500">+500</button>
+          </div>
+          <input id="costsRange" type="range" min="0" max="60000" step="250" value="6000" aria-label="Business costs slider">
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="deductionsLabel">Entrepreneur deductions</span>
+        <div class="toggle-row" role="group">
+          <button id="hoursToggle" type="button" class="toggle-btn" aria-pressed="true">
+            <strong data-text="hoursToggleTitle">1,225h Urencriterium</strong>
+            <small id="hoursToggleSub">Zelfstandigenaftrek +€1,200</small>
+          </button>
+          <button id="starterToggle" type="button" class="toggle-btn" aria-pressed="false">
+            <strong data-text="starterToggleTitle">Starter (first 5 yrs)</strong>
+            <small id="starterToggleSub">Startersaftrek +€2,123</small>
+          </button>
+        </div>
+        <small class="muted" data-text="mkbNote">MKB-winstvrijstelling (12.7%) is applied automatically to all ZZP profits.</small>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Net Keep-Home Curve (€0–€120k Profit)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="chartLegendNet">Est. net</span></span>
+          <span class="leg-item"><i class="swatch swatch-gross"></i><span data-text="chartLegendGross">100% profit</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="taxCurveSvg" viewBox="0 0 600 185" role="img" aria-label="Net keep-home tax curve"></svg>
+      </div>
+
+      <p id="yearDeltaNote" class="delta-note num"></p>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdProfit">Gross profit</span>
+          <strong id="bdProfit" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdDeductions">Tax deductions</span>
+          <strong id="bdDeductions" class="num accent-text" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdIncomeTax">Income tax (Box 1)</span>
+          <strong id="bdIncomeTax" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdZvw">Zvw contribution</span>
+          <strong id="bdZvw" class="num" dir="ltr">€0</strong>
+        </div>
+      </div>
+
+      <details id="calcDetails" class="wf-details">
+        <summary data-text="detailsSummary">Step-by-step Belastingdienst breakdown</summary>
+        <dl class="wf-list">
+          <div class="wf-row"><dt data-text="wfProfit">Gross profit</dt><dd id="wfProfit" class="num" dir="ltr">€0</dd></div>
+          <div class="wf-row"><dt data-text="wfZelfstandigen">Zelfstandigenaftrek</dt><dd id="wfZelfstandigen" class="num" dir="ltr">€0</dd></div>
+          <div class="wf-row"><dt data-text="wfStarter">Startersaftrek</dt><dd id="wfStarter" class="num" dir="ltr">€0</dd></div>
+          <div class="wf-row"><dt data-text="wfMkb">MKB-winstvrijstelling (12.7%)</dt><dd id="wfMkb" class="num" dir="ltr">€0</dd></div>
+          <div class="wf-row wf-total"><dt data-text="wfTaxable">Taxable profit</dt><dd id="wfTaxable" class="num" dir="ltr">€0</dd></div>
+          <div class="wf-row"><dt data-text="wfBox1Gross">Box 1 tax</dt><dd id="wfBox1Gross" class="num" dir="ltr">€0</dd></div>
+          <div class="wf-row"><dt data-text="wfCredits">AHK + Arbeidskorting</dt><dd id="wfCredits" class="num" dir="ltr">€0</dd></div>
+          <div class="wf-row"><dt data-text="wfNetIb">Net Box 1 income tax</dt><dd id="wfNetIb" class="num" dir="ltr">€0</dd></div>
+          <div class="wf-row"><dt data-text="wfZvw">Zvw contribution</dt><dd id="wfZvw" class="num" dir="ltr">€0</dd></div>
+          <div class="wf-row wf-total"><dt data-text="wfNetKeep">Net keep-home income</dt><dd id="wfNetKeep" class="num accent-text" dir="ltr">€0</dd></div>
+        </dl>
+      </details>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; NL Tax Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" class="share-btn">
+      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/></svg>
+      <span data-text="share">Share tool</span>
+    </button>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Official Constants</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="nl-zzp-tax.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=nl-zzp-tax&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
