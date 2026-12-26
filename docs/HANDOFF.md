@@ -61,3 +61,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs nl-zzp-tax
 ## 已知限制與下一步
 - 本試算假設單一 ZZP 業務所得、無其他 Box 1 薪資、無房屋貸款利息扣抵（eigenwoningforfait）且未達 AOW 年齡。
 - 下一步：由 GH 發布員統一建倉、推送、啟用 Pages 與投遞 `directory-queue`；日後轉正式版前再補齊全 18 語系 UI 與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T21:46:32.039Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/nl-zzp-tax（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/nl-zzp-tax/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs nl-zzp-tax --sync --queue` 投遞至 `webApps` 待合批收錄。
