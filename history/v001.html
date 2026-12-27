@@ -1,0 +1,1770 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="NL ZZP Tax & KOR Check — offline Dutch freelancer tax calculator for Zelfstandigenaftrek, Startersaftrek, MKB-winstvrijstelling (12.7%), Zvw, and €20k KOR VAT exemption.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NL ZZP Tax & KOR Check">
+  <meta property="og:description" content="Calculate Dutch ZZP net keep-home income (2025–2026 Belastingdienst rates), Zvw contribution, and €20,000 KOR VAT eligibility offline.">
+  <title>NL ZZP Tax &amp; KOR Check</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.status-pill[data-status="near"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="over"] { background: var(--danger-soft); color: var(--danger) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#netAnnualValue {
+  font-size: clamp(2.05rem, 7vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.96rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.82rem }
+.accent-text { color: var(--accent) }
+
+.alloc-wrap { display: grid; gap: 6px }
+
+.alloc-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--soft);
+  gap: 1px;
+}
+.bar-seg { height: 100%; transition: width .2s ease }
+.bar-net { background: var(--accent) }
+.bar-ib { background: #c27d38 }
+.bar-zvw { background: #6b8878 }
+
+.alloc-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+}
+.dot-net { background: var(--accent) }
+.dot-ib { background: #c27d38 }
+.dot-zvw { background: #6b8878 }
+
+.kor-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.kor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kor-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.kor-meter-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.kor-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  overflow: hidden;
+}
+
+.kor-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width .2s ease;
+}
+.kor-fill[data-status="near"] { background: var(--warn) }
+.kor-fill[data-status="over"] { background: var(--danger) }
+
+.kor-delta { font-size: 0.84rem }
+.kor-hint { margin: 0; font-size: 0.78rem; color: var(--muted); line-height: 1.4 }
+
+.field { display: grid; gap: 6px; min-width: 0 }
+
+.year-row, .toggle-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.seg-btn, .toggle-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 10px;
+  min-height: 52px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong, .toggle-btn strong {
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg-btn small, .toggle-btn small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg-btn[aria-pressed="true"], .toggle-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.seg-btn[aria-pressed="true"] small, .toggle-btn[aria-pressed="true"] small {
+  color: #e6eee9;
+}
+
+.toggle-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 52px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title { margin: 0; font-size: 0.96rem; font-weight: 700 }
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item { display: inline-flex; align-items: center; gap: 5px }
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+.swatch-net { background: var(--accent) }
+.swatch-gross { border-top: 2px dashed #9d998b; height: 0 }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#taxCurveSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.delta-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.bd-cell span { font-size: 0.74rem; color: var(--muted) }
+.bd-cell strong { font-size: 0.94rem }
+
+.wf-details {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+
+.wf-details summary {
+  padding-block: 10px;
+  min-height: 44px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.wf-list {
+  margin: 4px 0 8px;
+  display: grid;
+  gap: 6px;
+}
+
+.wf-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.86rem;
+}
+.wf-row dt { color: var(--muted) }
+.wf-row dd { margin: 0; font-weight: 600 }
+.wf-total {
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+  font-weight: 700;
+}
+.wf-total dt { color: var(--ink) }
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .num-grid { grid-template-columns: 1fr }
+  .toggle-row { grid-template-columns: 1fr }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+/* Help dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.share-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: .85rem;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">NL ZZP Tax &amp; KOR Check</strong>
+          <span class="region-badge" data-text="regionBadge">NL Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated net keep-home (annual)</span>
+        <span id="effRatePill" class="status-pill" data-status="safe">Eff. burden 0.0%</span>
+      </div>
+
+      <div class="hero-metric">
+        <output id="netAnnualValue" dir="ltr">€0</output>
+        <span id="netMonthlyValue" class="sub-metric" dir="ltr">€0 / mo</span>
+      </div>
+
+      <div class="alloc-wrap">
+        <div class="alloc-bar" aria-hidden="true">
+          <span id="barNet" class="bar-seg bar-net"></span>
+          <span id="barIb" class="bar-seg bar-ib"></span>
+          <span id="barZvw" class="bar-seg bar-zvw"></span>
+        </div>
+        <div class="alloc-legend">
+          <span class="leg-item"><i class="dot dot-net"></i><span data-text="legendNet">Net</span></span>
+          <span class="leg-item"><i class="dot dot-ib"></i><span data-text="legendIb">Income tax</span></span>
+          <span class="leg-item"><i class="dot dot-zvw"></i><span data-text="legendZvw">Zvw</span></span>
+        </div>
+      </div>
+
+      <div class="kor-box">
+        <div class="kor-head">
+          <span class="kor-title" data-text="korTitle">KOR €20,000 VAT Exemption</span>
+          <span id="korStatusPill" class="status-pill" data-status="eligible">KOR Eligible</span>
+        </div>
+        <div class="kor-meter-row">
+          <div class="kor-track" aria-hidden="true">
+            <div id="korFill" class="kor-fill"></div>
+          </div>
+          <strong id="korDelta" class="kor-delta num" dir="ltr">€0</strong>
+        </div>
+        <p id="korHint" class="kor-hint"></p>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="yearLabel">Tax year (Zelfstandigenaftrek phase-down)</span>
+        <div class="year-row" role="group">
+          <button type="button" class="seg-btn" data-year="2026">
+            <strong>2026</strong>
+            <small data-text="year2026Sub">Zelfst. €1,200 · Zvw 4.85%</small>
+          </button>
+          <button type="button" class="seg-btn" data-year="2025">
+            <strong>2025</strong>
+            <small data-text="year2025Sub">Zelfst. €2,470 · Zvw 5.26%</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="revenue" class="label" data-text="revenueLabel">Annual turnover (ex. BTW)</label>
+          <div class="stepper">
+            <button id="revDown" type="button" aria-label="−1000">−1k</button>
+            <input id="revenue" type="number" inputmode="numeric" min="0" max="300000" step="500" value="48000">
+            <button id="revUp" type="button" aria-label="+1000">+1k</button>
+          </div>
+          <input id="revenueRange" type="range" min="0" max="150000" step="500" value="48000" aria-label="Annual turnover slider">
+        </div>
+
+        <div class="field">
+          <label for="costs" class="label" data-text="costsLabel">Business costs (ex. BTW)</label>
+          <div class="stepper">
+            <button id="costDown" type="button" aria-label="−500">−500</button>
+            <input id="costs" type="number" inputmode="numeric" min="0" max="300000" step="100" value="6000">
+            <button id="costUp" type="button" aria-label="+500">+500</button>
+          </div>
+          <input id="costsRange" type="range" min="0" max="60000" step="250" value="6000" aria-label="Business costs slider">
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="deductionsLabel">Entrepreneur deductions</span>
+        <div class="toggle-row" role="group">
+          <button id="hoursToggle" type="button" class="toggle-btn" aria-pressed="true">
+            <strong data-text="hoursToggleTitle">1,225h Urencriterium</strong>
+            <small id="hoursToggleSub">Zelfstandigenaftrek +€1,200</small>
+          </button>
+          <button id="starterToggle" type="button" class="toggle-btn" aria-pressed="false">
+            <strong data-text="starterToggleTitle">Starter (first 5 yrs)</strong>
+            <small id="starterToggleSub">Startersaftrek +€2,123</small>
+          </button>
+        </div>
+        <small class="muted" data-text="mkbNote">MKB-winstvrijstelling (12.7%) is applied automatically to all ZZP profits.</small>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Net Keep-Home Curve (€0–€120k Profit)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="chartLegendNet">Est. net</span></span>
+          <span class="leg-item"><i class="swatch swatch-gross"></i><span data-text="chartLegendGross">100% profit</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="taxCurveSvg" viewBox="0 0 600 185" role="img" aria-label="Net keep-home tax curve"></svg>
+      </div>
+
+      <p id="yearDeltaNote" class="delta-note num"></p>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdProfit">Gross profit</span>
+          <strong id="bdProfit" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdDeductions">Tax deductions</span>
+          <strong id="bdDeductions" class="num accent-text" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdIncomeTax">Income tax (Box 1)</span>
+          <strong id="bdIncomeTax" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdZvw">Zvw contribution</span>
+          <strong id="bdZvw" class="num" dir="ltr">€0</strong>
+        </div>
+      </div>
+
+      <details id="calcDetails" class="wf-details">
+        <summary data-text="detailsSummary">Step-by-step Belastingdienst breakdown</summary>
+        <dl class="wf-list">
+          <div class="wf-row"><dt data-text="wfProfit">Gross profit</dt><dd id="wfProfit" class="num" dir="ltr">€0</dd></div>
+          <div class="wf-row"><dt data-text="wfZelfstandigen">Zelfstandigenaftrek</dt><dd id="wfZelfstandigen" class="num" dir="ltr">€0</dd></div>
+          <div class="wf-row"><dt data-text="wfStarter">Startersaftrek</dt><dd id="wfStarter" class="num" dir="ltr">€0</dd></div>
+          <div class="wf-row"><dt data-text="wfMkb">MKB-winstvrijstelling (12.7%)</dt><dd id="wfMkb" class="num" dir="ltr">€0</dd></div>
+          <div class="wf-row wf-total"><dt data-text="wfTaxable">Taxable profit</dt><dd id="wfTaxable" class="num" dir="ltr">€0</dd></div>
+          <div class="wf-row"><dt data-text="wfBox1Gross">Box 1 tax</dt><dd id="wfBox1Gross" class="num" dir="ltr">€0</dd></div>
+          <div class="wf-row"><dt data-text="wfCredits">AHK + Arbeidskorting</dt><dd id="wfCredits" class="num" dir="ltr">€0</dd></div>
+          <div class="wf-row"><dt data-text="wfNetIb">Net Box 1 income tax</dt><dd id="wfNetIb" class="num" dir="ltr">€0</dd></div>
+          <div class="wf-row"><dt data-text="wfZvw">Zvw contribution</dt><dd id="wfZvw" class="num" dir="ltr">€0</dd></div>
+          <div class="wf-row wf-total"><dt data-text="wfNetKeep">Net keep-home income</dt><dd id="wfNetKeep" class="num accent-text" dir="ltr">€0</dd></div>
+        </dl>
+      </details>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; NL Tax Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" class="share-btn">
+      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/></svg>
+      <span data-text="share">Share tool</span>
+    </button>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Official Constants</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=nl-zzp-tax&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Netherlands-specific app: UI supports Dutch (nl) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "NL ZZP Tax & KOR Check",
+    "regionBadge": "NL Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & NL Tax Rules",
+    "close": "Close",
+    "share": "Share tool",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "heroLabel": "Estimated net keep-home (annual)",
+    "monthlySuffix": "/ mo",
+    "effRateBadge": "Eff. burden {pct}%",
+    "legendNet": "Net",
+    "legendIb": "Income tax",
+    "legendZvw": "Zvw",
+    "korTitle": "KOR €20,000 VAT Exemption",
+    "korStatusEligible": "KOR Eligible",
+    "korStatusNear": "Near €20k cap",
+    "korStatusOver": "Above €20k limit",
+    "korHeadroom": "{amt} headroom left",
+    "korOver": "{amt} over €20k limit",
+    "korHintEligible": "Under €20k turnover (ex. VAT): you may opt into KOR (no 21% BTW charged, but no BTW reclaim on costs). Better for B2C.",
+    "korHintNear": "Approaching €20,000: KOR stops immediately on the invoice that crosses €20,000 — register 21% BTW in advance.",
+    "korHintOver": "Turnover exceeds €20,000/yr: KOR does not apply; charge 21% BTW and reclaim BTW on business expenses.",
+    "yearLabel": "Tax year (Zelfstandigenaftrek phase-down)",
+    "year2026Sub": "Zelfst. €1,200 · Zvw 4.85%",
+    "year2025Sub": "Zelfst. €2,470 · Zvw 5.26%",
+    "revenueLabel": "Annual turnover (ex. BTW)",
+    "costsLabel": "Business costs (ex. BTW)",
+    "deductionsLabel": "Entrepreneur deductions",
+    "hoursToggleTitle": "1,225h Urencriterium",
+    "hoursToggleSub": "Zelfstandigenaftrek +{amt}",
+    "starterToggleTitle": "Starter (first 5 yrs)",
+    "starterToggleSub": "Startersaftrek +{amt}",
+    "mkbNote": "MKB-winstvrijstelling (12.7%) is applied automatically to all ZZP profits.",
+    "chartTitle": "Net Keep-Home Curve (€0–€120k Profit)",
+    "chartLegendNet": "Est. net",
+    "chartLegendGross": "100% profit",
+    "yearDelta2026": "2026 vs 2025 net impact: {delta} (Zelfstandigenaftrek €2,470 → €1,200)",
+    "yearDeltaSame": "2026 vs 2025 net difference: {delta}",
+    "bdProfit": "Gross profit",
+    "bdDeductions": "Tax deductions",
+    "bdIncomeTax": "Income tax (Box 1)",
+    "bdZvw": "Zvw contribution",
+    "detailsSummary": "Step-by-step Belastingdienst breakdown",
+    "wfProfit": "Gross profit (turnover − costs)",
+    "wfZelfstandigen": "Zelfstandigenaftrek",
+    "wfStarter": "Startersaftrek",
+    "wfMkb": "MKB-winstvrijstelling (12.7%)",
+    "wfTaxable": "Taxable profit (Box 1 & Zvw base)",
+    "wfBox1Gross": "Box 1 tax (incl. aftrekbeperking)",
+    "wfCredits": "AHK + Arbeidskorting credits",
+    "wfNetIb": "Net Box 1 income tax",
+    "wfZvw": "Zvw health contribution",
+    "wfNetKeep": "Net keep-home income",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (NL Belastingdienst 2025–2026 constants, under AOW age). Not official tax, VAT, or legal advice.",
+    "regionHeading": "Applicable Region & Official Constants",
+    "regionNotice": "Strictly for Dutch sole proprietors / freelancers (ZZP, Netherlands / NL) under AOW retirement age. Models 2025–2026 Belastingdienst Box 1 rates (2026: 35.75% / 37.56% / 49.50%; 2025: 35.82% / 37.48% / 49.50%), Zelfstandigenaftrek (€2,470 → €1,200), Startersaftrek (€2,123), MKB-winstvrijstelling (12.7%), Algemene Heffingskorting, Arbeidskorting, Zvw (5.26% max €75,864 in 2025; 4.85% max €79,409 in 2026), and the €20,000 KOR VAT threshold. Confirm final filings with Mijn Belastingdienst or a boekhouder.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "NL ZZP Tax & KOR Check ({year})\nTurnover: {revenue} · Costs: {costs} · Profit: {profit}\nDeductions: {deductions} · Box 1 Tax: {tax} · Zvw: {zvw}\nEst. net keep-home: {net} ({monthly}/mo, {pct}% burden)\nKOR €20k status: {kor}"
+  },
+  "nl": {
+    "name": "Nederlands",
+    "appTitle": "ZZP Belasting & KOR",
+    "regionBadge": "Alleen NL",
+    "language": "Taal",
+    "auto": "Automatisch",
+    "help": "Uitleg & Belastingregels",
+    "close": "Sluiten",
+    "share": "Deel dit hulpmiddel",
+    "shareCopied": "Link gekopieerd.",
+    "shareFailed": "Delen of kopiëren is niet gelukt.",
+    "heroLabel": "Geschat netto overhouden (per jaar)",
+    "monthlySuffix": "/ mnd",
+    "effRateBadge": "Druk {pct}%",
+    "legendNet": "Netto",
+    "legendIb": "Inkomstenbelasting",
+    "legendZvw": "Zvw",
+    "korTitle": "KOR €20.000 btw-vrijstelling",
+    "korStatusEligible": "KOR mogelijk",
+    "korStatusNear": "Bijna €20k grens",
+    "korStatusOver": "Boven €20k grens",
+    "korHeadroom": "Nog {amt} ruimte",
+    "korOver": "{amt} boven grens",
+    "korHintEligible": "Omzet onder €20.000 (excl. btw): u kunt kiezen voor de KOR (geen 21% btw rekenen, maar ook geen btw aftrekken). Gunstig voor particuliere klanten.",
+    "korHintNear": "Dicht bij €20.000: bij overschrijding vervalt de KOR direct vanaf de factuur waarmee u over de grens gaat.",
+    "korHintOver": "Omzet boven €20.000/jaar: geen KOR. U berekent btw en kunt voorbelasting op zakelijke kosten aftrekken.",
+    "yearLabel": "Belastingjaar (afbouw zelfstandigenaftrek)",
+    "year2026Sub": "Zelfst. €1.200 · Zvw 4,85%",
+    "year2025Sub": "Zelfst. €2.470 · Zvw 5,26%",
+    "revenueLabel": "Jaaromzet (excl. btw)",
+    "costsLabel": "Zakelijke kosten (excl. btw)",
+    "deductionsLabel": "Ondernemersaftrek",
+    "hoursToggleTitle": "Urencriterium (1.225 uur)",
+    "hoursToggleSub": "Zelfstandigenaftrek +{amt}",
+    "starterToggleTitle": "Starter (eerste 5 jaar)",
+    "starterToggleSub": "Startersaftrek +{amt}",
+    "mkbNote": "MKB-winstvrijstelling (12,7%) wordt automatisch toegepast op de winst.",
+    "chartTitle": "Netto-curve (€0–€120k winst)",
+    "chartLegendNet": "Geschat netto",
+    "chartLegendGross": "100% winst",
+    "yearDelta2026": "Verschil 2026 t.o.v. 2025: {delta} (afbouw zelfstandigenaftrek €2.470 → €1.200)",
+    "yearDeltaSame": "Verschil 2026 t.o.v. 2025: {delta}",
+    "bdProfit": "Brutowinst",
+    "bdDeductions": "Aftrekposten",
+    "bdIncomeTax": "Inkomstenbelasting",
+    "bdZvw": "Bijdrage Zvw",
+    "detailsSummary": "Specificatie per stap (Belastingdienst)",
+    "wfProfit": "Brutowinst (omzet − kosten)",
+    "wfZelfstandigen": "Zelfstandigenaftrek",
+    "wfStarter": "Startersaftrek",
+    "wfMkb": "MKB-winstvrijstelling (12,7%)",
+    "wfTaxable": "Belastbare winst (box 1 & Zvw)",
+    "wfBox1Gross": "Box 1 belasting (incl. aftrekbeperking)",
+    "wfCredits": "Algemene heffingskorting + Arbeidskorting",
+    "wfNetIb": "Te betalen inkomstenbelasting",
+    "wfZvw": "Inkomensafhankelijke bijdrage Zvw",
+    "wfNetKeep": "Netto overhouden",
+    "copySummary": "Kopieer overzicht",
+    "reset": "Herstellen",
+    "copied": "Overzicht gekopieerd.",
+    "copyFallback": "Kopiëren mislukt. Selecteer en kopieer de tekst op het scherm.",
+    "resetDone": "Invoer hersteld.",
+    "undo": "Ongedaan maken",
+    "disclaimerShort": "Alleen voor lokale schatting (Belastingdienst 2025–2026, onder AOW-leeftijd). Geen officieel belasting- of juridisch advies.",
+    "regionHeading": "Toepassingsgebied & Officiële Constanten",
+    "regionNotice": "Uitsluitend bedoeld voor Nederlandse zzp'ers / eenmanszaken (NL) onder de AOW-leeftijd. Gebaseerd op Belastingdienst-tarieven 2025–2026: box 1 (2026: 35,75% / 37,56% / 49,50%; 2025: 35,82% / 37,48% / 49,50%), zelfstandigenaftrek (€2.470 → €1.200), startersaftrek (€2.123), MKB-winstvrijstelling (12,7%), algemene heffingskorting, arbeidskorting, Zvw (5,26% max €75.864 in 2025; 4,85% max €79.409 in 2026) en de KOR-grens van €20.000. Controleer uw definitieve aangifte via Mijn Belastingdienst of een boekhouder.",
+    "pastTitle": "Versiegeschiedenis",
+    "pastCurrent": "Huidige versie",
+    "pastHint": "Open een vaste versie in een nieuw tabblad met eigen instellingen, of download het HTML-bestand. Uw huidige app blijft ongewijzigd.",
+    "openPast": "Openen",
+    "savePast": "Downloaden",
+    "pastAll": "Alle versies tonen",
+    "pastLoading": "Laden…",
+    "pastEmpty": "Geen eerdere versies beschikbaar.",
+    "pastUnavailable": "Maak verbinding met internet en open de versiegeschiedenis opnieuw.",
+    "installApple": "Tik in Safari op Deel → Zet op beginscherm → Voeg toe.",
+    "installAndroid": "Open in Chrome het menu ⋮ en kies Installeren of Toevoegen aan startscherm.",
+    "download": "Offline HTML downloaden",
+    "browserUpdates": "Uw browser controleert bij het openen automatisch op updates.",
+    "updates": "Selecteer “Controleren op updates en installeren” om deze geïnstalleerde app bij te werken.",
+    "downloadHelp": "Sla deze versie op als los offline HTML-bestand. Dit werkt de geïnstalleerde app niet bij.",
+    "fixedVersion": "Dit HTML-bestand werkt zichzelf niet bij, ook niet online. Download opnieuw voor een nieuwere versie.",
+    "author": "TaiOne klinkt als Taiwan. Als deze kleine tools uw dag iets makkelijker maken, brengen ze Taiwan hopelijk ook iets dichterbij.",
+    "moreApps": "Meer apps van TaiOne ↗",
+    "moreAppsAria": "Meer apps van TaiOne (opent in een nieuw tabblad)",
+    "feedback": "Probleem, tip of wens doorgeven",
+    "checkUpdate": "Controleren op updates en installeren",
+    "checking": "Controleren…",
+    "latest": "U gebruikt al de nieuwste versie.",
+    "updated": "Update opgeslagen. Wordt toegepast bij de volgende keer openen.",
+    "updateFailed": "Update mislukt. Probeer opnieuw wanneer u online bent.",
+    "summaryTemplate": "ZZP Belasting & KOR ({year})\nOmzet: {revenue} · Kosten: {costs} · Winst: {profit}\nAftrek: {deductions} · Inkomstenbelasting: {tax} · Zvw: {zvw}\nGeschat netto: {net} ({monthly}/mnd, {pct}% druk)\nKOR €20k status: {kor}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Official Belastingdienst 2025 & 2026 ZZP constants (under AOW age).
+const TAX_YEARS = Object.freeze({
+  '2025': Object.freeze({
+    zelfstandigenaftrek: 2470,
+    startersaftrek: 2123,
+    mkbRate: 0.127,
+    maxDeductionRate: 0.3748,
+    brackets: Object.freeze([
+      Object.freeze({ limit: 38441, rate: 0.3582 }),
+      Object.freeze({ limit: 76817, rate: 0.3748 }),
+      Object.freeze({ limit: Infinity, rate: 0.4950 })
+    ]),
+    ahk: Object.freeze({ max: 3068, start: 28406, end: 76817, slope: 0.06337 }),
+    arbeidskorting: Object.freeze([
+      Object.freeze({ upTo: 12169, base: 0, rate: 0.08053, prevLimit: 0 }),
+      Object.freeze({ upTo: 26288, base: 980, rate: 0.30030, prevLimit: 12169 }),
+      Object.freeze({ upTo: 43071, base: 5220, rate: 0.02258, prevLimit: 26288 }),
+      Object.freeze({ upTo: 129078, base: 5599, rate: -0.06510, prevLimit: 43071 }),
+      Object.freeze({ upTo: Infinity, base: 0, rate: 0, prevLimit: 129078 })
+    ]),
+    zvw: Object.freeze({ rate: 0.0526, maxIncome: 75864 })
+  }),
+  '2026': Object.freeze({
+    zelfstandigenaftrek: 1200,
+    startersaftrek: 2123,
+    mkbRate: 0.127,
+    maxDeductionRate: 0.3756,
+    brackets: Object.freeze([
+      Object.freeze({ limit: 38883, rate: 0.3575 }),
+      Object.freeze({ limit: 78426, rate: 0.3756 }),
+      Object.freeze({ limit: Infinity, rate: 0.4950 })
+    ]),
+    ahk: Object.freeze({ max: 3115, start: 29736, end: 78426, slope: 0.06398 }),
+    arbeidskorting: Object.freeze([
+      Object.freeze({ upTo: 11965, base: 0, rate: 0.08324, prevLimit: 0 }),
+      Object.freeze({ upTo: 25845, base: 996, rate: 0.31009, prevLimit: 11965 }),
+      Object.freeze({ upTo: 45592, base: 5300, rate: 0.01950, prevLimit: 25845 }),
+      Object.freeze({ upTo: 132920, base: 5685, rate: -0.06510, prevLimit: 45592 }),
+      Object.freeze({ upTo: Infinity, base: 0, rate: 0, prevLimit: 132920 })
+    ]),
+    zvw: Object.freeze({ rate: 0.0485, maxIncome: 79409 })
+  })
+});
+
+const KOR_LIMIT = 20000;
+const CURVE_MAX_PROFIT = 120000;
+
+function clampNumber(value, min, max, fallback) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(max, Math.max(min, num));
+}
+
+function normalizeConfig(raw = {}) {
+  const year = raw.year === '2025' ? '2025' : '2026';
+  const revenue = Math.round(clampNumber(raw.revenue, 0, 300000, 48000));
+  const costs = Math.round(clampNumber(raw.costs, 0, 300000, 6000));
+  const hoursMet = raw.hoursMet !== undefined ? Boolean(raw.hoursMet) : true;
+  const starter = hoursMet && Boolean(raw.starter);
+  return { year, revenue, costs, hoursMet, starter };
+}
+
+function computeBox1Tax(taxableIncome, brackets) {
+  let remaining = Math.max(0, taxableIncome);
+  let prev = 0;
+  let tax = 0;
+  for (const b of brackets) {
+    if (remaining <= 0) break;
+    const span = b.limit === Infinity ? remaining : Math.min(remaining, b.limit - prev);
+    tax += span * b.rate;
+    remaining -= span;
+    prev = b.limit;
+  }
+  return tax;
+}
+
+function computeAhk(verzamelinkomen, ahk) {
+  if (verzamelinkomen <= ahk.start) return ahk.max;
+  if (verzamelinkomen > ahk.end) return 0;
+  return Math.max(0, ahk.max - ahk.slope * (verzamelinkomen - ahk.start));
+}
+
+function computeArbeidskorting(arbeidsinkomen, table) {
+  if (arbeidsinkomen <= 0) return 0;
+  for (const row of table) {
+    if (arbeidsinkomen <= row.upTo) {
+      return Math.max(0, row.base + row.rate * (arbeidsinkomen - row.prevLimit));
+    }
+  }
+  return 0;
+}
+
+function evaluateProfit(grossProfit, year, hoursMet, starter) {
+  const params = TAX_YEARS[year] || TAX_YEARS['2026'];
+  const profit = Math.max(0, Number(grossProfit) || 0);
+
+  const potentialZelfstandigen = hoursMet ? params.zelfstandigenaftrek : 0;
+  const potentialStarter = hoursMet && starter ? params.startersaftrek : 0;
+  const zelfstandigenaftrek = Math.min(profit, potentialZelfstandigen);
+  const startersaftrek = Math.min(Math.max(0, profit - zelfstandigenaftrek), potentialStarter);
+  const ondernemersaftrek = zelfstandigenaftrek + startersaftrek;
+
+  const profitAfterOnd = Math.max(0, profit - ondernemersaftrek);
+  const mkbVrijstelling = profitAfterOnd * params.mkbRate;
+  const totalDeductions = ondernemersaftrek + mkbVrijstelling;
+  const taxableProfit = Math.max(0, profitAfterOnd - mkbVrijstelling);
+
+  const box1Gross = computeBox1Tax(taxableProfit, params.brackets);
+  const topThreshold = params.brackets[1].limit;
+  const deductionInTopBracket = Math.max(0, profit - topThreshold) - Math.max(0, taxableProfit - topThreshold);
+  const aftrekBeperking = deductionInTopBracket * (0.4950 - params.maxDeductionRate);
+
+  const ahk = computeAhk(taxableProfit, params.ahk);
+  const arbeidskorting = computeArbeidskorting(profit, params.arbeidskorting);
+  const totalCredits = ahk + arbeidskorting;
+
+  const incomeTax = Math.max(0, box1Gross + aftrekBeperking - totalCredits);
+  const zvwBase = Math.min(taxableProfit, params.zvw.maxIncome);
+  const zvw = zvwBase * params.zvw.rate;
+  const totalTax = incomeTax + zvw;
+  const netIncome = Math.max(0, profit - totalTax);
+  const effectiveRate = profit > 0 ? (totalTax / profit) * 100 : 0;
+
+  return {
+    year,
+    grossProfit: profit,
+    zelfstandigenaftrek,
+    startersaftrek,
+    ondernemersaftrek,
+    mkbVrijstelling,
+    totalDeductions,
+    taxableProfit,
+    box1Gross,
+    aftrekBeperking,
+    ahk,
+    arbeidskorting,
+    totalCredits,
+    incomeTax,
+    zvwBase,
+    zvw,
+    totalTax,
+    netIncome,
+    monthlyNet: netIncome / 12,
+    effectiveRate
+  };
+}
+
+function buildProfitCurve(config) {
+  const points = [];
+  for (let p = 0; p <= CURVE_MAX_PROFIT; p += 2000) {
+    const res = evaluateProfit(p, config.year, config.hoursMet, config.starter);
+    points.push({ profit: p, net: res.netIncome, totalTax: res.totalTax });
+  }
+  return points;
+}
+
+function evaluateZzpTax(rawConfig = {}) {
+  const config = normalizeConfig(rawConfig);
+  const grossProfit = Math.max(0, config.revenue - config.costs);
+  const current = evaluateProfit(grossProfit, config.year, config.hoursMet, config.starter);
+  const otherYear = config.year === '2026' ? '2025' : '2025';
+  const compare2025 = evaluateProfit(grossProfit, '2025', config.hoursMet, config.starter);
+  const compare2026 = evaluateProfit(grossProfit, '2026', config.hoursMet, config.starter);
+
+  const korHeadroom = KOR_LIMIT - config.revenue;
+  const korPct = Math.min(100, Math.max(0, (config.revenue / KOR_LIMIT) * 100));
+  const korStatus = config.revenue > KOR_LIMIT
+    ? 'over'
+    : config.revenue >= 17000
+      ? 'near'
+      : 'eligible';
+
+  return {
+    config,
+    params: TAX_YEARS[config.year],
+    ...current,
+    korLimit: KOR_LIMIT,
+    korHeadroom,
+    korPct,
+    korStatus,
+    delta2026vs2025: compare2026.netIncome - compare2025.netIncome,
+    otherYear,
+    curve: buildProfitCurve(config)
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    TAX_YEARS,
+    KOR_LIMIT,
+    CURVE_MAX_PROFIT,
+    normalizeConfig,
+    evaluateProfit,
+    evaluateZzpTax
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'nl-zzp-tax.language';
+const stateKey = 'nl-zzp-tax.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  year: '2026',
+  revenue: 48000,
+  costs: 6000,
+  hoursMet: true,
+  starter: false
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:nl-zzp-tax:v001:' + stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:nl-zzp-tax:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:nl-zzp-tax:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatEur(amount, signed = false) {
+  const rounded = Math.round(amount);
+  const abs = Math.abs(rounded).toLocaleString('en-US');
+  if (signed) {
+    if (rounded > 0) return '+€' + abs;
+    if (rounded < 0) return '−€' + abs;
+    return '€0';
+  }
+  return (rounded < 0 ? '−€' : '€') + abs;
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'nl-zzp-tax', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:nl-zzp-tax:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:nl-zzp-tax:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderChart(result) {
+  const svg = el('taxCurveSvg');
+  if (!svg) return;
+  const W = 600;
+  const H = 185;
+  const pad = { top: 20, right: 18, bottom: 26, left: 48 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+  const maxVal = CURVE_MAX_PROFIT;
+
+  const xOf = p => pad.left + (Math.min(maxVal, Math.max(0, p)) / maxVal) * plotW;
+  const yOf = n => pad.top + (1 - Math.min(maxVal, Math.max(0, n)) / maxVal) * plotH;
+
+  const nodes = [];
+
+  // Gridlines
+  for (let v = 0; v <= maxVal; v += 30000) {
+    const y = yOf(v);
+    nodes.push(svgEl('line', {
+      x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+      stroke: '#e2e0d5', 'stroke-width': 1
+    }));
+    nodes.push(svgEl('text', {
+      x: pad.left - 8, y: y + 4,
+      'text-anchor': 'end', fill: '#5b665e', 'font-size': 10.5
+    }, '€' + (v / 1000) + 'k'));
+  }
+
+  // X-axis labels
+  for (let v = 0; v <= maxVal; v += 30000) {
+    nodes.push(svgEl('text', {
+      x: xOf(v), y: H - 7, 'text-anchor': 'middle', fill: '#5b665e', 'font-size': 10.5
+    }, '€' + (v / 1000) + 'k'));
+  }
+
+  // 100% profit reference diagonal
+  nodes.push(svgEl('line', {
+    x1: xOf(0), y1: yOf(0), x2: xOf(maxVal), y2: yOf(maxVal),
+    stroke: '#b7b4a6', 'stroke-width': 1.2, 'stroke-dasharray': '4 4'
+  }));
+
+  // Zvw max threshold marker
+  const zvwCap = result.params.zvw.maxIncome;
+  nodes.push(svgEl('line', {
+    x1: xOf(zvwCap), y1: pad.top, x2: xOf(zvwCap), y2: H - pad.bottom,
+    stroke: '#c6c3b6', 'stroke-width': 1, 'stroke-dasharray': '3 3'
+  }));
+  nodes.push(svgEl('text', {
+    x: xOf(zvwCap), y: 12, 'text-anchor': 'middle', fill: '#5b665e', 'font-size': 10
+  }, 'Zvw cap'));
+
+  // Net keep-home polyline
+  const pts = result.curve.map(pt => `${xOf(pt.profit).toFixed(1)},${yOf(pt.net).toFixed(1)}`).join(' ');
+  nodes.push(svgEl('polyline', {
+    fill: 'none', stroke: '#2f5746', 'stroke-width': 2.6,
+    'stroke-linejoin': 'round', points: pts
+  }));
+
+  // Current Gross Profit dot
+  const clampedP = Math.min(maxVal, result.grossProfit);
+  const clampedRes = result.grossProfit <= maxVal
+    ? result
+    : evaluateProfit(maxVal, state.year, state.hoursMet, state.starter);
+  const cx = xOf(clampedP);
+  const cy = yOf(clampedRes.netIncome);
+  nodes.push(svgEl('line', {
+    x1: cx, y1: pad.top, x2: cx, y2: H - pad.bottom,
+    stroke: '#252f28', 'stroke-width': 1, 'stroke-opacity': 0.25
+  }));
+  nodes.push(svgEl('circle', {
+    cx, cy, r: 5.5,
+    fill: '#2f5746', stroke: '#fffef9', 'stroke-width': 2
+  }));
+
+  svg.replaceChildren(...nodes);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = evaluateZzpTax(state);
+  state = res.config;
+
+  // Hero card
+  const effPill = el('effRatePill');
+  effPill.textContent = t.effRateBadge.replace('{pct}', res.effectiveRate.toFixed(1));
+  effPill.dataset.status = res.effectiveRate >= 30 ? 'near' : 'safe';
+
+  el('netAnnualValue').textContent = formatEur(res.netIncome);
+  el('netMonthlyValue').textContent = formatEur(res.monthlyNet) + ' ' + t.monthlySuffix;
+
+  // Allocation bar
+  if (res.grossProfit > 0) {
+    const pNet = (res.netIncome / res.grossProfit) * 100;
+    const pIb = (res.incomeTax / res.grossProfit) * 100;
+    const pZvw = Math.max(0, 100 - pNet - pIb);
+    el('barNet').style.width = pNet.toFixed(2) + '%';
+    el('barIb').style.width = pIb.toFixed(2) + '%';
+    el('barZvw').style.width = pZvw.toFixed(2) + '%';
+  } else {
+    el('barNet').style.width = '100%';
+    el('barIb').style.width = '0%';
+    el('barZvw').style.width = '0%';
+  }
+
+  // KOR card inside hero
+  const korPill = el('korStatusPill');
+  korPill.dataset.status = res.korStatus;
+  korPill.textContent = res.korStatus === 'over'
+    ? t.korStatusOver
+    : res.korStatus === 'near'
+      ? t.korStatusNear
+      : t.korStatusEligible;
+  const korFill = el('korFill');
+  korFill.dataset.status = res.korStatus;
+  korFill.style.width = res.korPct.toFixed(1) + '%';
+
+  el('korDelta').textContent = res.korHeadroom >= 0
+    ? t.korHeadroom.replace('{amt}', formatEur(res.korHeadroom))
+    : t.korOver.replace('{amt}', formatEur(Math.abs(res.korHeadroom)));
+  el('korHint').textContent = res.korStatus === 'over'
+    ? t.korHintOver
+    : res.korStatus === 'near'
+      ? t.korHintNear
+      : t.korHintEligible;
+
+  // Year & deduction buttons
+  for (const btn of document.querySelectorAll('[data-year]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.year === state.year));
+  }
+  el('hoursToggle').setAttribute('aria-pressed', String(state.hoursMet));
+  el('hoursToggleSub').textContent = t.hoursToggleSub.replace('{amt}', formatEur(res.params.zelfstandigenaftrek));
+
+  const starterBtn = el('starterToggle');
+  starterBtn.disabled = !state.hoursMet;
+  starterBtn.setAttribute('aria-pressed', String(state.hoursMet && state.starter));
+  el('starterToggleSub').textContent = t.starterToggleSub.replace('{amt}', formatEur(res.params.startersaftrek));
+
+  // Inputs sync
+  const revInput = el('revenue');
+  if (document.activeElement !== revInput) revInput.value = String(state.revenue);
+  el('revenueRange').value = String(Math.min(150000, state.revenue));
+
+  const costInput = el('costs');
+  if (document.activeElement !== costInput) costInput.value = String(state.costs);
+  el('costsRange').value = String(Math.min(60000, state.costs));
+
+  // Chart & delta note
+  renderChart(res);
+  el('yearDeltaNote').textContent = state.hoursMet
+    ? t.yearDelta2026.replace('{delta}', formatEur(res.delta2026vs2025, true))
+    : t.yearDeltaSame.replace('{delta}', formatEur(res.delta2026vs2025, true));
+
+  // Breakdown & waterfall
+  el('bdProfit').textContent = formatEur(res.grossProfit);
+  el('bdDeductions').textContent = '−' + formatEur(res.totalDeductions);
+  el('bdIncomeTax').textContent = formatEur(res.incomeTax);
+  el('bdZvw').textContent = formatEur(res.zvw);
+
+  el('wfProfit').textContent = formatEur(res.grossProfit);
+  el('wfZelfstandigen').textContent = '−' + formatEur(res.zelfstandigenaftrek);
+  el('wfStarter').textContent = '−' + formatEur(res.startersaftrek);
+  el('wfMkb').textContent = '−' + formatEur(res.mkbVrijstelling);
+  el('wfTaxable').textContent = formatEur(res.taxableProfit);
+  el('wfBox1Gross').textContent = formatEur(res.box1Gross + res.aftrekBeperking);
+  el('wfCredits').textContent = '−' + formatEur(res.totalCredits);
+  el('wfNetIb').textContent = formatEur(res.incomeTax);
+  el('wfZvw').textContent = formatEur(res.zvw);
+  el('wfNetKeep').textContent = formatEur(res.netIncome);
+}
+
+// Event wiring
+for (const btn of document.querySelectorAll('[data-year]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, year: btn.dataset.year });
+    saveState();
+    render();
+  };
+}
+
+function updateRevenue(next) {
+  state = normalizeConfig({ ...state, revenue: next });
+  saveState();
+  render();
+}
+
+function updateCosts(next) {
+  state = normalizeConfig({ ...state, costs: next });
+  saveState();
+  render();
+}
+
+el('revDown').onclick = () => updateRevenue(state.revenue - 1000);
+el('revUp').onclick = () => updateRevenue(state.revenue + 1000);
+el('revenue').oninput = () => {
+  const v = Number(el('revenue').value);
+  if (Number.isFinite(v) && v >= 0) updateRevenue(v);
+};
+el('revenue').onblur = () => { el('revenue').value = String(state.revenue); };
+el('revenueRange').oninput = () => updateRevenue(Number(el('revenueRange').value));
+
+el('costDown').onclick = () => updateCosts(state.costs - 500);
+el('costUp').onclick = () => updateCosts(state.costs + 500);
+el('costs').oninput = () => {
+  const v = Number(el('costs').value);
+  if (Number.isFinite(v) && v >= 0) updateCosts(v);
+};
+el('costs').onblur = () => { el('costs').value = String(state.costs); };
+el('costsRange').oninput = () => updateCosts(Number(el('costsRange').value));
+
+el('hoursToggle').onclick = () => {
+  const nextHours = !state.hoursMet;
+  state = normalizeConfig({ ...state, hoursMet: nextHours, starter: nextHours ? state.starter : false });
+  saveState();
+  render();
+};
+
+el('starterToggle').onclick = () => {
+  if (!state.hoursMet) return;
+  state = normalizeConfig({ ...state, starter: !state.starter });
+  saveState();
+  render();
+};
+
+el('copySummary').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = evaluateZzpTax(state);
+  const korLabel = res.korStatus === 'over'
+    ? t.korStatusOver + ' (' + t.korOver.replace('{amt}', formatEur(Math.abs(res.korHeadroom))) + ')'
+    : t.korStatusEligible + ' (' + t.korHeadroom.replace('{amt}', formatEur(res.korHeadroom)) + ')';
+  const text = t.summaryTemplate
+    .replace('{year}', state.year)
+    .replace('{revenue}', formatEur(state.revenue))
+    .replace('{costs}', formatEur(state.costs))
+    .replace('{profit}', formatEur(res.grossProfit))
+    .replace('{deductions}', formatEur(res.totalDeductions))
+    .replace('{tax}', formatEur(res.incomeTax))
+    .replace('{zvw}', formatEur(res.zvw))
+    .replace('{net}', formatEur(res.netIncome))
+    .replace('{monthly}', formatEur(res.monthlyNet))
+    .replace('{pct}', res.effectiveRate.toFixed(1))
+    .replace('{kor}', korLabel);
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'nl-zzp-tax-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
