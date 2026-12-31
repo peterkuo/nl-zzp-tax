@@ -1,0 +1,816 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "nl-zzp-tax",
+  "cases": [
+    {
+      "id": "NL-ZZP-LS-CASE1-60K-EST",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC#Case1",
+        "Belastingdienst-S1",
+        "Belastingdienst-S2"
+      ],
+      "input": {
+        "revenue": "60000",
+        "costs": "0",
+        "hoursWorked": "1400",
+        "isStarter": false
+      },
+      "expected": {
+        "ondernemersaftrek": "120000",
+        "mkbExemptionEur": "746760",
+        "taxableProfitBox1Eur": "5133240",
+        "incomeTaxEur": "1209637",
+        "zvwEur": "248962",
+        "netIncomeEur": "4541401"
+      },
+      "derivation": [
+        "1,400h >= 1,225h -> Zelfstandigenaftrek = EUR 1,200.00; Startersaftrek = EUR 0.00",
+        "Profit after OA = 60,000 - 1,200 = 58,800.00; MKB 12.7% = 7,467.60; taxable = 51,332.40",
+        "Box 1 = 38,883*35.75% + 12,449.40*37.56% = 13,900.6725 + 4,675.99464 = 18,576.67",
+        "AHK = 3,115 - 6.398%*(51,332.40 - 29,736) = 1,733.26; AK = 5,685 - 6.510%*(60,000 - 45,592) = 4,747.04",
+        "IB = 18,576.67 - 1,733.26 - 4,747.04 = 12,096.37; Zvw = 51,332.40*4.85% = 2,489.62; net = 45,414.01"
+      ]
+    },
+    {
+      "id": "NL-ZZP-LS-CASE2-60K-START",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC#Case2",
+        "Belastingdienst-S1",
+        "Belastingdienst-S2"
+      ],
+      "input": {
+        "revenue": "60000",
+        "costs": "0",
+        "hoursWorked": "1400",
+        "isStarter": true
+      },
+      "expected": {
+        "ondernemersaftrek": "332300",
+        "mkbExemptionEur": "719798",
+        "taxableProfitBox1Eur": "4947902",
+        "incomeTaxEur": "1128166",
+        "zvwEur": "239973",
+        "netIncomeEur": "4631861"
+      },
+      "derivation": [
+        "1,400h >= 1,225h and starter -> OA = 1,200 + 2,123 = 3,323.00",
+        "Profit after OA = 56,677.00; MKB 12.7% = r2(7,197.979) = 7,197.98; taxable = 49,479.02",
+        "Box 1 = 17,880.54; AHK = 1,851.84; AK = 4,747.04 (unchanged base: gross profit 60,000)",
+        "IB = 11,281.66; Zvw = 2,399.73; net = 60,000 - 13,681.39 = 46,318.61"
+      ]
+    },
+    {
+      "id": "NL-ZZP-LS-CASE3-40K-1000H",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC#Case3",
+        "Belastingdienst-S1",
+        "Belastingdienst-S2"
+      ],
+      "input": {
+        "revenue": "40000",
+        "costs": "0",
+        "hoursWorked": "1000",
+        "isStarter": true
+      },
+      "expected": {
+        "meetsHours": false,
+        "effectiveStarter": false,
+        "ondernemersaftrek": "0",
+        "mkbExemptionEur": "508000",
+        "taxableProfitBox1Eur": "3492000",
+        "incomeTaxEur": "412455",
+        "zvwEur": "169362",
+        "netIncomeEur": "3418183"
+      },
+      "derivation": [
+        "1,000h < 1,225h -> ZA = 0, SA = 0 even with isStarter=true",
+        "MKB 12.7% still applies -> 40,000 * 0.127 = 5,080.00; taxable = 34,920.00",
+        "Box 1 = 12,483.90; AHK = 2,783.33; AK = 5,576.02; IB = 4,124.55; Zvw = 1,693.62; net = 34,181.83"
+      ]
+    },
+    {
+      "id": "NL-ZZP-LS-CASE4-50K-1225H",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC#Case4",
+        "Belastingdienst-S1"
+      ],
+      "input": {
+        "revenue": "50000",
+        "costs": "0",
+        "hoursWorked": "1225",
+        "isStarter": false
+      },
+      "expected": {
+        "meetsHours": true,
+        "ondernemersaftrek": "120000",
+        "mkbExemptionEur": "619760",
+        "taxableProfitBox1Eur": "4260240",
+        "incomeTaxEur": "760783",
+        "zvwEur": "206622",
+        "netIncomeEur": "4032595"
+      },
+      "derivation": [
+        "Exact 1,225h boundary meets urencriterium -> ZA = 1,200.00",
+        "Profit after OA = 48,800.00; MKB 12.7% = 6,197.60; taxable = 42,602.40",
+        "Box 1 = 15,297.68; AHK = 2,291.81; AK = 5,398.04; IB = 7,607.83; Zvw = 2,066.22; net = 40,325.95"
+      ]
+    },
+    {
+      "id": "NL-ZZP-LS-CASE5-100K-1600H",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "LAW-SPEC#Case5",
+        "Belastingdienst-S1",
+        "Belastingdienst-S2"
+      ],
+      "input": {
+        "revenue": "100000",
+        "costs": "0",
+        "hoursWorked": "1600",
+        "isStarter": false
+      },
+      "expected": {
+        "ondernemersaftrek": "120000",
+        "mkbExemptionEur": "1254760",
+        "taxableProfitBox1Eur": "8625240",
+        "box1GrossEur": "3262709",
+        "aftrekBeperkingEur": "164146",
+        "ahkEur": "0",
+        "arbeidskortingEur": "214304",
+        "incomeTaxEur": "3212551",
+        "zvwBaseEur": "7940900",
+        "zvwEur": "385134",
+        "netIncomeEur": "6402315"
+      },
+      "derivation": [
+        "100,000 - 1,200 = 98,800; MKB = 12,547.60; taxable = 86,252.40 (> Schijf 2 EUR 78,426)",
+        "Aftrekbeperking on 13,747.60 in Schijf 3 = 13,747.60 * (49.50% - 37.56%) = 1,641.46",
+        "Zvw capped at EUR 79,409 * 4.85% = 3,851.34; net = 64,023.15"
+      ]
+    },
+    {
+      "id": "NL-ZZP-DEFAULT-2026-48K-6K",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Belastingdienst-2026",
+        "LAW-SPEC"
+      ],
+      "input": {
+        "revenue": "48000",
+        "costs": "6000",
+        "hoursWorked": "1400",
+        "isStarter": false
+      },
+      "expected": {
+        "grossProfitEur": "4200000",
+        "ondernemersaftrek": "120000",
+        "mkbExemptionEur": "518160",
+        "taxableProfitBox1Eur": "3561840",
+        "box1GrossEur": "1273358",
+        "ahkEur": "273864",
+        "arbeidskortingEur": "561502",
+        "incomeTaxEur": "437992",
+        "zvwEur": "172749",
+        "totalTaxEur": "610741",
+        "netIncomeEur": "3589259",
+        "effectiveRateBps": "1454",
+        "korStatus": "over"
+      },
+      "derivation": [
+        "Gross profit = 48,000 - 6,000 = 42,000; profit after OA = 40,800; MKB = 5,181.60; taxable = 35,618.40",
+        "Per-line HALF_UP r2: Box 1 = 12,733.58; AHK = 2,738.64; AK = 5,615.02; IB = 4,379.92; Zvw = 1,727.49",
+        "Total tax = 6,107.41; net = 35,892.59 (whole EUR display 35,893 matches legacy; waterfall sums cleanly with zero 1c drift)"
+      ]
+    },
+    {
+      "id": "NL-ZZP-DEFAULT-2025-48K-6K",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-zzp-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "Belastingdienst-2025"
+      ],
+      "input": {
+        "revenue": "48000",
+        "costs": "6000",
+        "hoursWorked": "1400",
+        "isStarter": false
+      },
+      "expected": {
+        "grossProfitEur": "4200000",
+        "zelfstandigenaftrek": "247000",
+        "ondernemersaftrek": "247000",
+        "mkbExemptionEur": "502031",
+        "taxableProfitBox1Eur": "3450969",
+        "incomeTaxEur": "410538",
+        "zvwEur": "181521",
+        "totalTaxEur": "592059",
+        "netIncomeEur": "3607941",
+        "korStatus": "over"
+      },
+      "derivation": [
+        "2025 Zelfstandigenaftrek = EUR 2,470; profit after OA = 39,530; MKB = r2(5,020.31) = 5,020.31; taxable = 34,509.69",
+        "2025 Box 1 = 12,361.37; AHK = 2,681.21; AK = 5,574.78; IB = 4,105.38; Zvw 5.26% = 1,815.21; net = 36,079.41"
+      ]
+    },
+    {
+      "id": "NL-ZZP-LOSS-48K-50K",
+      "kind": "historical-regression",
+      "origin": "historical-regression",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "NL-ZZP-TAX-P1-001",
+        "Belastingdienst-2026"
+      ],
+      "input": {
+        "revenue": "48000",
+        "costs": "50000",
+        "hoursWorked": "1400",
+        "isStarter": false
+      },
+      "expected": {
+        "grossProfitEur": "-200000",
+        "ondernemersaftrek": "0",
+        "taxableProfitBox1Eur": "0",
+        "incomeTaxEur": "0",
+        "zvwEur": "0",
+        "totalTaxEur": "0",
+        "netIncomeEur": "-200000",
+        "effectiveRateBps": "0"
+      },
+      "derivation": [
+        "NL-ZZP-TAX-P1-001: revenue 48,000 - costs 50,000 = -2,000.00 signed loss",
+        "Taxable base is floored at 0 (tax = 0, Zvw = 0), while netIncome preserves -2,000.00"
+      ]
+    },
+    {
+      "id": "NL-ZZP-BREAK-EVEN-48K-48K",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "NL-ZZP-TAX-P1-001"
+      ],
+      "input": {
+        "revenue": "48000",
+        "costs": "48000",
+        "hoursWorked": "1400",
+        "isStarter": false
+      },
+      "expected": {
+        "grossProfitEur": "0",
+        "ondernemersaftrek": "0",
+        "incomeTaxEur": "0",
+        "zvwEur": "0",
+        "netIncomeEur": "0",
+        "effectiveRateBps": "0"
+      },
+      "derivation": [
+        "Break-even revenue equals costs -> EUR 0.00 profit, EUR 0.00 tax, EUR 0.00 net"
+      ]
+    },
+    {
+      "id": "NL-ZZP-LOW-10K-2K-START",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Belastingdienst-2026",
+        "nl-zzp-tax/tools/verify.mjs"
+      ],
+      "input": {
+        "revenue": "10000",
+        "costs": "2000",
+        "hoursWorked": "1400",
+        "isStarter": true
+      },
+      "expected": {
+        "grossProfitEur": "800000",
+        "ondernemersaftrek": "332300",
+        "mkbExemptionEur": "59398",
+        "taxableProfitBox1Eur": "408302",
+        "incomeTaxEur": "0",
+        "zvwEur": "19803",
+        "netIncomeEur": "780197",
+        "korStatus": "eligible"
+      },
+      "derivation": [
+        "Tax credits (AHK 3,115.00 + AK 665.92) exceed Box 1 gross (1,459.68) -> IB floored at 0",
+        "Zvw still applies on taxable profit: 4,083.02 * 4.85% = 198.03; net = 7,801.97"
+      ]
+    },
+    {
+      "id": "NL-ZZP-HIGH-2025-150K-10K",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-zzp-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "Belastingdienst-2025",
+        "nl-zzp-tax/tools/verify.mjs"
+      ],
+      "input": {
+        "revenue": "150000",
+        "costs": "10000",
+        "hoursWorked": "1400",
+        "isStarter": false
+      },
+      "expected": {
+        "ondernemersaftrek": "247000",
+        "taxableProfitBox1Eur": "12006369",
+        "aftrekBeperkingEur": "239634",
+        "ahkEur": "0",
+        "arbeidskortingEur": "0",
+        "zvwBaseEur": "7586400",
+        "zvwEur": "399045",
+        "incomeTaxEur": "5195634",
+        "netIncomeEur": "8405321"
+      },
+      "derivation": [
+        "2025 Zvw cap = 75,864 * 5.26% = 3,990.45; AHK & AK fully phased out at 140k profit / 120k taxable",
+        "Aftrekbeperking on 19,936.31 at (49.50% - 37.48% = 12.02%) = 2,396.34; net = 84,053.21"
+      ]
+    },
+    {
+      "id": "NL-ZZP-HIGH-2026-150K-10K",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Belastingdienst-2026",
+        "nl-zzp-tax/tools/verify.mjs"
+      ],
+      "input": {
+        "revenue": "150000",
+        "costs": "10000",
+        "hoursWorked": "1400",
+        "isStarter": false
+      },
+      "expected": {
+        "ondernemersaftrek": "120000",
+        "taxableProfitBox1Eur": "12117240",
+        "aftrekBeperkingEur": "224802",
+        "ahkEur": "0",
+        "arbeidskortingEur": "0",
+        "zvwBaseEur": "7940900",
+        "zvwEur": "385134",
+        "incomeTaxEur": "5216051",
+        "netIncomeEur": "8398815"
+      },
+      "derivation": [
+        "2026 Zvw cap = 79,409 * 4.85% = 3,851.34; AHK & AK fully phased out",
+        "Aftrekbeperking on 18,827.60 at (49.50% - 37.56% = 11.94%) = 2,248.02; net = 83,988.15"
+      ]
+    },
+    {
+      "id": "NL-ZZP-KOR-16999-99",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Belastingdienst-KOR"
+      ],
+      "input": {
+        "revenue": "16999.99",
+        "costs": "0",
+        "hoursWorked": "1400",
+        "isStarter": false
+      },
+      "expected": {
+        "korStatus": "eligible",
+        "korHeadroomEur": "300001"
+      },
+      "derivation": [
+        "Turnover EUR 16,999.99 < EUR 17,000.00 near-warning band -> eligible, EUR 3,000.01 headroom"
+      ]
+    },
+    {
+      "id": "NL-ZZP-KOR-17000",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Belastingdienst-KOR"
+      ],
+      "input": {
+        "revenue": "17000",
+        "costs": "0",
+        "hoursWorked": "1400",
+        "isStarter": false
+      },
+      "expected": {
+        "korStatus": "near",
+        "korHeadroomEur": "300000"
+      },
+      "derivation": [
+        "Turnover EUR 17,000.00 enters near-limit zone -> near, EUR 3,000.00 headroom"
+      ]
+    },
+    {
+      "id": "NL-ZZP-KOR-20000",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Belastingdienst-KOR"
+      ],
+      "input": {
+        "revenue": "20000",
+        "costs": "0",
+        "hoursWorked": "1400",
+        "isStarter": false
+      },
+      "expected": {
+        "korStatus": "near",
+        "korHeadroomEur": "0",
+        "korPctBps": "10000"
+      },
+      "derivation": [
+        "Turnover exactly EUR 20,000.00 stays within cap (0 headroom, 100.00%)"
+      ]
+    },
+    {
+      "id": "NL-ZZP-KOR-20001",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Belastingdienst-KOR"
+      ],
+      "input": {
+        "revenue": "20001",
+        "costs": "0",
+        "hoursWorked": "1400",
+        "isStarter": false
+      },
+      "expected": {
+        "korStatus": "over",
+        "korHeadroomEur": "-100",
+        "korPctBps": "10000"
+      },
+      "derivation": [
+        "Turnover EUR 20,001.00 exceeds KOR cap by EUR 1.00 -> status over"
+      ]
+    },
+    {
+      "id": "NL-ZZP-HOURS-1224",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Belastingdienst-S1"
+      ],
+      "input": {
+        "revenue": "50000",
+        "costs": "0",
+        "hoursWorked": "1224",
+        "isStarter": false
+      },
+      "expected": {
+        "meetsHours": false,
+        "ondernemersaftrek": "0",
+        "mkbExemptionEur": "635000",
+        "taxableProfitBox1Eur": "4365000",
+        "netIncomeEur": "3981463"
+      },
+      "derivation": [
+        "1,224h < 1,225h -> no Zelfstandigenaftrek; MKB 12.7% on 50,000 = 6,350.00; taxable = 43,650.00"
+      ]
+    },
+    {
+      "id": "NL-ZZP-HOURS-1226",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Belastingdienst-S1"
+      ],
+      "input": {
+        "revenue": "50000",
+        "costs": "0",
+        "hoursWorked": "1226",
+        "isStarter": false
+      },
+      "expected": {
+        "meetsHours": true,
+        "ondernemersaftrek": "120000",
+        "taxableProfitBox1Eur": "4260240",
+        "netIncomeEur": "4032595"
+      },
+      "derivation": [
+        "1,226h >= 1,225h -> ZA = 1,200.00; matches 1,225h case"
+      ]
+    },
+    {
+      "id": "NL-ZZP-TINY-PROFIT-3323",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Belastingdienst-S1"
+      ],
+      "input": {
+        "revenue": "3323",
+        "costs": "0",
+        "hoursWorked": "1400",
+        "isStarter": true
+      },
+      "expected": {
+        "zelfstandigenaftrek": "120000",
+        "startersaftrek": "212300",
+        "ondernemersaftrek": "332300",
+        "mkbExemptionEur": "0",
+        "taxableProfitBox1Eur": "0",
+        "totalTaxEur": "0",
+        "netIncomeEur": "332300"
+      },
+      "derivation": [
+        "Profit exactly equals ZA (1,200) + SA (2,123) = 3,323.00 -> taxable 0, total tax 0"
+      ]
+    },
+    {
+      "id": "NL-ZZP-AK-ZERO-2026",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "Belastingdienst-2026"
+      ],
+      "input": {
+        "revenue": "132921",
+        "costs": "0",
+        "hoursWorked": "1400",
+        "isStarter": false
+      },
+      "expected": {
+        "arbeidskortingEur": "0",
+        "ahkEur": "0",
+        "zvwBaseEur": "7940900",
+        "zvwEur": "385134",
+        "netIncomeEur": "8007558"
+      },
+      "derivation": [
+        "Gross profit EUR 132,921 > EUR 132,920 -> 2026 Arbeidskorting = 0"
+      ]
+    },
+    {
+      "id": "NL-ZZP-MAX-300K",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "nl-zzp-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "NL-ZZP-TAX-P1-002",
+        "Belastingdienst-2026"
+      ],
+      "input": {
+        "revenue": "300000",
+        "costs": "0",
+        "hoursWorked": "1400",
+        "isStarter": false
+      },
+      "expected": {
+        "ondernemersaftrek": "120000",
+        "taxableProfitBox1Eur": "26085240",
+        "incomeTaxEur": "12372831",
+        "zvwEur": "385134",
+        "netIncomeEur": "17242035",
+        "effectiveRateBps": "4253"
+      },
+      "derivation": [
+        "Upper input limit EUR 300,000.00 -> net EUR 172,420.35, total tax EUR 127,579.65 (42.53%)"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "NL-ZZP-AMOUNT-001: Non-negative EUR up to 300,000.00 with comma thousands grouping and dot decimal",
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "min": "0",
+      "max": "30000000",
+      "grouped": [
+        "48,000.50",
+        4800050
+      ],
+      "extra": [
+        [
+          "48000,50",
+          null
+        ],
+        [
+          "1,23",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "300000",
+          30000000
+        ],
+        [
+          "300000.01",
+          null
+        ],
+        [
+          "0.00",
+          0
+        ]
+      ]
+    },
+    "fields": {
+      "revenueField": {
+        "basis": "NL-ZZP-FIELD-REVENUE-001: Invalid turnover retracts netIncomeEur and recovers cleanly",
+        "field": "revenue",
+        "outputId": "netIncomeEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "48000",
+          3589259
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "48000,50",
+            null
+          ],
+          [
+            "300000.01",
+            null
+          ],
+          [
+            "48,000.00",
+            3589259
+          ]
+        ]
+      },
+      "hoursField": {
+        "basis": "NL-ZZP-FIELD-HOURS-001: Invalid hoursWorked retracts ondernememersaftrek and recovers cleanly",
+        "field": "hoursWorked",
+        "outputId": "ondernemersaftrek",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "1400",
+          120000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "8761",
+            null
+          ],
+          [
+            "1224.5",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "1225",
+            120000
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "hoursCriterionBoundary": {
+        "basis": "NL-ZZP-HOURS-1225: Belastingdienst urencriterium 1,224 -> 0, 1,225 -> 1,200.00, 1,226 -> 1,200.00",
+        "field": "hoursWorked",
+        "outputId": "ondernemersaftrek",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "revenue": "50000",
+            "costs": "0",
+            "hoursWorked": "1224"
+          },
+          0
+        ],
+        "at": [
+          {
+            "revenue": "50000",
+            "costs": "0",
+            "hoursWorked": "1225"
+          },
+          120000
+        ],
+        "after": [
+          {
+            "revenue": "50000",
+            "costs": "0",
+            "hoursWorked": "1226"
+          },
+          120000
+        ]
+      },
+      "korThresholdBoundary": {
+        "basis": "NL-ZZP-KOR-20000: KOR exemption status transitions across EUR 17,000 near and EUR 20,000 cap",
+        "field": "revenue",
+        "outputId": "korStatus",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "revenue": "16999.99",
+            "costs": "0"
+          },
+          "eligible"
+        ],
+        "at": [
+          {
+            "revenue": "17000",
+            "costs": "0"
+          },
+          "near"
+        ],
+        "after": [
+          {
+            "revenue": "20001",
+            "costs": "0"
+          },
+          "over"
+        ]
+      },
+      "taxYearPhaseDownBoundary": {
+        "basis": "NL-ZZP-YEAR-2025-2026: Zelfstandigenaftrek drops from EUR 2,470 in 2025 to EUR 1,200 in 2026",
+        "field": "evaluationDate",
+        "outputId": "zelfstandigenaftrek",
+        "before": [
+          {
+            "evaluationDate": "2025-12-31"
+          },
+          247000
+        ],
+        "at": [
+          {
+            "evaluationDate": "2026-01-01"
+          },
+          120000
+        ],
+        "after": [
+          {
+            "evaluationDate": "2026-12-31"
+          },
+          120000
+        ]
+      }
+    }
+  }
+}

@@ -71,3 +71,37 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs nl-zzp-tax
 - **公關佇列**：已透過 `publish-app.mjs nl-zzp-tax --sync --queue` 投遞至 `webApps` 待合批收錄。
 
 - 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+## v003 本機候選
+
+phase6 NL-ZZP-TAX-P1-002 revenue 與 revenueRange 以合法欄位值對齊，維持原步距 500，原例 300000 往左一步及反向、上下界與恢復。 未改公式。未提交、發布或獨立驗收。
+
+## v003 本機候選
+
+phase6 wave3 NL-ZZP-TAX-P1-001 虧損顯示為零利潤 local_candidate。Chrome 與離線版原例、邊界及恢復紀錄見 _codex-review/lifecycle-20261229/phase6/wave3/T4/nl-zzp-tax.json。未提交、發布或獨立驗收。
+
+## 本機交接
+
+phase9 T4 v003 本機靜態增量。0 錯誤、9 警告 → 0 錯誤、2 警告。LAW_META、複核期限缺完整適用起訖、原始複核日及官方依據，兩項保留待查。 Chrome 桌機與手機尺寸、網頁與離線證據見 _codex-review/lifecycle-20261229/phase9/T4/nl-zzp-tax.json。未提交、發布或獨立驗收。
+
+## A 軌 `calculator-kit` 同位取代紀錄（`v003`）
+
+- **執行日期**：2027-01-01（`batch-17-nl-zzp-tax`）
+- **R0 法規雙核閘門**：`node tools/check-law-spec.mjs nl-zzp-tax --require-r0-verified` → PASS（`R0-VERIFIED`，2 筆官方依據、5 筆獨立抽查、2 筆核定紀錄）。
+- **版本狀態**：`v003`（承接工作樹未提交之 `NL-ZZP-TAX-P1-001` 帶號虧損修正、`NL-ZZP-TAX-P1-002` `syncAmountRange` 300k 滑桿往返修正、`data-region="NL"` 與 `#language` 移入「？」彈窗，並補齊 `LAW_META` + `reviewDue` 黃條與 `calculator-kit` 換代）。
+- **核心架構**：
+  - 單一真相源：`tools/calculator-kit/descriptor.json`（含 `nl-zzp-2025` / `nl-zzp-2026` 雙半開區間 `ruleSets`、`EUR` `moneyDigits: 2` `HALF_UP`、`Box 1` + `aftrekbeperking` + `AHK` + `Arbeidskorting` + `Zvw` + `KOR €20k` + `NL-ZZP-TAX-P1-001` 帶號虧損處理）。
+  - 獨立驗算庫：`tools/oracles/index.json`（21 筆官方／手算／邊界／歷史回歸案例＋R230 `amount` / `fields` / `boundaries` 測具）。
+  - 編譯產出（16 檔）：`calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/calculator-kit.lock.json`、`tools/calculator-kit/calc-kit.css`、`tools/calculator-kit/runtime/*.mjs`、`tools/batch-profile.json`、`tools/batch-probes.mjs`（零 `webapp-kit` 引用，符合 R236）。
+  - 薄轉接層：`calc.js`（由 `CalculatorKit` + `CalculatorDescriptor` 驅動，保留原匯出介面 `TAX_YEARS` / `KOR_LIMIT` / `CURVE_MAX_PROFIT` / `normalizeConfig` / `evaluateProfit` / `evaluateZzpTax`，新增 `LAW_META` / `getLawReviewNotice` 與 6 組曲線快取；`TAX_YEARS` 由描述檔參數導出無重複表）。
+  - 儲存與離線：`nl-zzp-tax.state.v1` 與 `nl-zzp-tax.language` 原鍵無損續用；`sw.js`、`index.html`、`offline.html` 已納入 `./calc-kit.js` 與 `./calc-descriptor.js`；保留既有 `manifest.webmanifest` `scope` / `start_url: "./"`。
+- **Parity Matrix（零功能閹割）**：
+  - `preserved`：2026/2025 年度切換、營業額/成本分離與步進滑桿（含 `syncAmountRange` 300k 往返）、1,225h/Starter 切換、KOR €20k 門檻條、SVG 淨利曲線與年差說明、Belastingdienst 步驟明細、複製摘要與 Undo 重置、`nl`/`en` 雙語、`R110`/`R053`/`R105`/`R154`、`nl-zzp-tax.state.v1` 讀寫與重整續用。
+  - `improved`：全公式改採 BigInt 分（cent）逐項 `HALF_UP`（`r2`）消除 IEEE-754 浮點誤差並保證瀑布明細守恆；新增 `LAW_META` 與 `reviewDue`（`2027-01-01`、`Europe/Amsterdam`）非阻擋提醒黃條（消除 `stability-lint` 2 警告）；曲線快取將 `evaluateZzpTax` 平均耗時由 `43.98ms` 降至 `9.02ms`（熱快取 `<1ms`）；引擎直接支援精確 `hoursWorked >= 1225` 邊界。
+  - `blocked`：無（`webapp-kit/tools/regional-inventory.json` 依規範禁改共用庫，待總控同步更新 `engine` 狀態）。
+- **驗收結果（全綠）**：
+  - 三方對拍（舊工作樹 × `calculator-kit` × 獨立 BigInt Oracle，1,500 組）：Oracle 驗證 **1,500/1,500**、`regressions: 0`、`bothWrong: 0`、守恆不變式 **1,500/1,500（0 失敗）**；舊浮點未四捨五入版 vs 逐項 `r2` 版有 1,309/1,500 完全一致、1,498/1,500 差 ≤1¢、最大差 2¢（`rnd-831` / `rnd-1064`，係 4 行各差 ≤0.5¢ 累積，整數歐元顯示完全相同）。
+  - 變形測試：**50/50 PASS**；故意破壞（Mutation）測試：**14/14 攔截**；雙向儲存遷移與回退演練（`v1`→`v2`→修改→回退 `v1`→修改→再升 `v2`＋損壞/未來版號保留）：**PASS**。
+  - `node --test tools/verify.mjs`：**19/19 PASS**。
+  - `node tools/verify-calc-app.mjs nl-zzp-tax --require-law-spec --smoke`：**PASS**（21 Oracle、6 R230 測項、`stability-lint --strict` **0 error / 0 warn / 1 info**、`stability-smoke` **8/8 gates**）。
+  - Chrome CDP 實機雙端互動與截圖自評（評審團 2.1）：**93 / 100（0 P0 / 0 P1）**；桌機 `1280×800` 與手機 `390×844` 頁首均 **`44px`**、零溢位、手機零小於 `44×44px` 按鈕、`NL-ZZP-TAX-P1-001` 虧損（`−€2,000`/`€0`/`€8,000`）與 `NL-ZZP-TAX-P1-002`（`300000→299500→300000`）實測通過、`reviewDue` 模擬過期黃條與 `file://offline.html`（`€35,893`）均 0 錯誤通過。

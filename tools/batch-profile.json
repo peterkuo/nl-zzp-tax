@@ -1,0 +1,54 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "NL-ZZP-AMOUNT-001: Non-negative EUR up to 300,000.00 with comma thousands grouping and dot decimal",
+      "regional": true
+    },
+    "revenueField": {
+      "kind": "field",
+      "basis": "NL-ZZP-FIELD-REVENUE-001: Invalid turnover retracts netIncomeEur and recovers cleanly",
+      "regional": true
+    },
+    "hoursField": {
+      "kind": "field",
+      "basis": "NL-ZZP-FIELD-HOURS-001: Invalid hoursWorked retracts ondernememersaftrek and recovers cleanly",
+      "regional": true
+    },
+    "hoursCriterionBoundary": {
+      "kind": "boundary",
+      "basis": "NL-ZZP-HOURS-1225: Belastingdienst urencriterium 1,224 -> 0, 1,225 -> 1,200.00, 1,226 -> 1,200.00",
+      "regional": true
+    },
+    "korThresholdBoundary": {
+      "kind": "boundary",
+      "basis": "NL-ZZP-KOR-20000: KOR exemption status transitions across EUR 17,000 near and EUR 20,000 cap",
+      "regional": true
+    },
+    "taxYearPhaseDownBoundary": {
+      "kind": "boundary",
+      "basis": "NL-ZZP-YEAR-2025-2026: Zelfstandigenaftrek drops from EUR 2,470 in 2025 to EUR 1,200 in 2026",
+      "regional": true
+    }
+  }
+}

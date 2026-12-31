@@ -32,4 +32,5 @@
 
 ## 📥 第四層：近期討論收件區（待壓縮）
 
-（尚無新增待壓縮項目）
+- **2027-01-01｜`v003` A 軌 `calculator-kit` 同位取代與逐項 `r2` 進位決策**：換代至 `calculator-kit` `1.1.0` 後，所有稅額與扣除行改採 BigInt 分（cent）逐項 `HALF_UP`（`r2`，對齊 `docs/LAW-SPEC.md`），保證瀑布明細加減完全守恆；對拍 1,500 組時舊版未四捨五入浮點合計與新版最大僅差 €0.02（`rnd-831`、`rnd-1064`，4 行半cent 累積所致，整數歐元顯示相同）。
+- **2027-01-01｜曲線快取與 `LAW_META.reviewDue`**：`calc.js` 對 `buildProfitCurve` 依 `(year, hoursMet, starter)` 做 6 組快取，將 `evaluateZzpTax` 平均耗時自 `43.98ms` 降至 `9.02ms`；並於 `calc.js` 匯出 `LAW_META`（`reviewDue: '2027-01-01'`、`Europe/Amsterdam`）搭配 `#reviewNotice` 非阻擋黃條（過期後仍開放試算），清零 `stability-lint --strict` 警告。

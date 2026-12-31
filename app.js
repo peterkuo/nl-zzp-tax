@@ -223,6 +223,18 @@ function render() {
   const res = evaluateZzpTax(state);
   state = res.config;
 
+  // R130/R196 non-blocking law review banner (calculator stays open after LAW_META.reviewDue).
+  const reviewBanner = el('reviewNotice');
+  if (reviewBanner) {
+    const dueInfo = typeof getLawReviewNotice === 'function' ? getLawReviewNotice() : res.reviewNotice;
+    if (dueInfo && dueInfo.due) {
+      reviewBanner.textContent = t.reviewNotice.replace('{date}', LAW_META.reviewDue);
+      reviewBanner.hidden = false;
+    } else {
+      reviewBanner.hidden = true;
+    }
+  }
+
   // Hero card
   const effPill = el('effRatePill');
   effPill.textContent = t.effRateBadge.replace('{pct}', res.effectiveRate.toFixed(1));
@@ -281,7 +293,7 @@ function render() {
   // Inputs sync
   const revInput = el('revenue');
   if (document.activeElement !== revInput) revInput.value = String(state.revenue);
-  el('revenueRange').value = String(Math.min(150000, state.revenue));
+  syncAmountRange(el('revenueRange'), state.revenue, 0, 150000, 500);
 
   const costInput = el('costs');
   if (document.activeElement !== costInput) costInput.value = String(state.costs);
@@ -475,3 +487,17 @@ window.addEventListener('unhandledrejection', () => {
 });
 
 translate();
+
+// Anchor the original step at the accepted amount. Keep the window while
+// dragging so the opposite arrow can return to the starting amount.
+function syncAmountRange(range, value, low, high, step) {
+  const ticks = n => Math.floor(n / step + 1e-8);
+  const offset = (value - Number(range.min)) / step;
+  if (Number(range.step) !== step || value < Number(range.min) ||
+      value > Number(range.max) || Math.abs(offset - Math.round(offset)) > 1e-8) {
+    range.step = String(step);
+    range.min = String(+(value - Math.max(0, ticks(value - low)) * step).toFixed(8));
+    range.max = String(+(value + Math.max(0, ticks(high - value)) * step).toFixed(8));
+  }
+  range.value = String(value);
+}
