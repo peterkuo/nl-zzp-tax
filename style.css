@@ -640,3 +640,6 @@ dialog #language { max-width: 100%; min-height: 44px; margin-block: 8px; }
   font-size: 0.82rem;
   line-height: 1.4;
 }
+
+.share-result-bar { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.share-result-bar button { min-height: 44px; padding: .45rem .9rem; }
